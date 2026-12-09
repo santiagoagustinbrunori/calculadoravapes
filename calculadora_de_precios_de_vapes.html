@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Vapes — Dólar Cripto ARS</title>
+    <!-- Tipografía Inter desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200 pb-16">
+
+    <!-- Contenedor Principal -->
+    <div class="max-w-2xl mx-auto px-4 pt-6 sm:pt-10 space-y-6">
+
+        <!-- Encabezado -->
+        <header class="flex items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-extrabold text-lg">
+                        $
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                        Calculadora de Vapes
+                    </h1>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Calculá precios al público en ARS con Dólar Cripto al instante.
+                </p>
+            </div>
+        </header>
+
+        <!-- SECCIÓN 1: Cotización Dólar Cripto -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <label for="dolarInput" class="text-sm font-semibold text-slate-200">
+                        Dólar Cripto (USDT/ARS)
+                    </label>
+                    <!-- Indicador En vivo / Manual -->
+                    <span id="dolarStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                        <span id="dolarStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <span id="dolarStatusText">Cargando...</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        id="btnRefreshDolar"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition-all cursor-pointer"
+                        title="Actualizar cotización desde la API"
+                    >
+                        <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Editable de Dólar Cripto -->
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-lg">$</span>
+                <input
+                    id="dolarInput"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Ej: 1250"
+                    class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-9 pr-16 py-3 text-xl font-bold text-white placeholder-slate-600 outline-none transition-all"
+                >
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 uppercase tracking-wider">ARS</span>
+            </div>
+
+            <!-- Info de Compra/Venta y Link a Dolarito -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div id="apiMetaInfo" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>Consultando cotización...</span>
+                </div>
+                <a
+                    href="https://www.dolarito.ar/cotizacion/cripto-usdt-hoy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-cyan-400 hover:text-cyan-300 font-medium inline-flex items-center gap-1 transition-colors"
+                >
+                    Ver en Dolarito.ar
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: Calculadora Rápida -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20 space-y-5">
+            
+            <!-- Precio en USD -->
+            <div>
+                <label for="usdInput" class="block text-sm font-semibold text-slate-200 mb-2">
+                    Precio del vape (USD / USDT)
+                </label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 font-bold text-xl">U$D</span>
+                    <input
+                        id="usdInput"
+                        type="text"
+                        inputmode="decimal"
+                        placeholder="0.00"
+                        class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-16 pr-12 py-3.5 text-2xl font-extrabold text-white placeholder-slate-600 outline-none transition-all"
+                    >
+                    <button
+                        id="btnClearUsd"
+                        type="button"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                        title="Limpiar monto"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ganancia (%) y Chips rápidos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="marginInput" class="block text-sm font-semibold text-slate-200 mb-2">
+                        Tu Ganancia (%)
+                    </label>
+                    <div class="relative">
+                        <input
+                            id="marginInput"
+                            type="text"
+                            inputmode="decimal"
+                            value="30"
+                            class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-4 pr-10 py-2.5 text-lg font-bold text-white outline-none transition-all"
+                        >
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                    </div>
+                    <!-- Chips de porcentaje rápido -->
+                    <div class="flex flex-wrap gap-1.5 mt-2.5" id="marginChips">
+                        <button type="button" data-margin="20" class="margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer">20%</button>
+                        <button type="button" data-margin="25" class="margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer">25%</button>
+                        <button type="button" data-margin="30" class="margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition-all cursor-pointer">30%</button>
+                        <button type="button" data-margin="40" class="margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer">40%</button>
+                        <button type="button" data-margin="50" class="margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer">50%</button>
+                    </div>
+                </div>
+
+                <!-- Redondeo -->
+                <div>
+                    <label for="roundingSelect" class="block text-sm font-semibold text-slate-200 mb-2">
+                        Redondeo precio final
+                    </label>
+                    <select
+                        id="roundingSelect"
+                        class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none transition-all cursor-pointer"
+                    >
+                        <option value="none">Sin redondeo (exacto)</option>
+                        <option value="500">Arriba a $500</option>
+                        <option value="1000">Arriba a $1.000</option>
+                    </select>
+                    <p class="text-xs text-slate-400 mt-2">
+                        Aplica tanto al cálculo rápido como a toda tu lista guardada.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Resultados -->
+            <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                            Precio al Público (ARS)
+                        </span>
+                        <div id="finalPriceDisplay" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mt-1">
+                            $0
+                        </div>
+                        <div id="exactPriceNote" class="text-xs text-slate-400 mt-1 hidden">
+                            Exacto sin redondeo: <span id="exactPriceValue" class="text-slate-300 font-medium">$0</span>
+                        </div>
+                    </div>
+
+                    <button
+                        id="btnCopyPrice"
+                        type="button"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span id="copyPriceText">Copiar</span>
+                    </button>
+                </div>
+
+                <!-- Mini-tarjetas de Desglose -->
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+                    <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
+                        <span class="text-xs text-slate-400 block">Costo en ARS</span>
+                        <span id="costArsDisplay" class="text-lg sm:text-xl font-bold text-slate-100 mt-0.5 block">$0</span>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs text-slate-400">Tu Ganancia</span>
+                            <span id="realMarginBadge" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">0%</span>
+                        </div>
+                        <span id="profitArsDisplay" class="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5 block">$0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: Lista Rápida de Productos (Recálculo Masivo) -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Lista de Productos</h2>
+                    <p class="text-xs text-slate-400">Se recalcula sola cada vez que cambia el dólar o tu ganancia.</p>
+                </div>
+                <span id="listCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                    0 guardados
+                </span>
+            </div>
+
+            <!-- Formulario para agregar producto -->
+            <form id="addProductForm" class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                    id="productNameInput"
+                    type="text"
+                    placeholder="Modelo (ej: Ignite V150, Elfbar 20k)"
+                    class="flex-1 bg-slate-950/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-all"
+                >
+                <div class="flex gap-2.5">
+                    <div class="relative w-32 sm:w-28 shrink-0">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">U$D</span>
+                        <input
+                            id="productUsdInput"
+                            type="text"
+                            inputmode="decimal"
+                            placeholder="Precio"
+                            class="w-full bg-slate-950/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-11 pr-2.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 outline-none transition-all"
+                        >
+                    </div>
+                    <button
+                        type="submit"
+                        class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-bold text-sm whitespace-nowrap transition-all cursor-pointer"
+                    >
+                        + Guardar en lista
+                    </button>
+                </div>
+            </form>
+
+            <!-- Contenedor de Items Guardados -->
+            <div id="productListContainer" class="space-y-2.5">
+                <!-- Se renderiza dinámicamente por JS -->
+            </div>
+
+            <!-- Acciones de la Lista -->
+            <div id="listActionsBar" class="hidden pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <button
+                    id="btnClearList"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all cursor-pointer"
+                >
+                    Limpiar lista
+                </button>
+                <button
+                    id="btnCopyWhatsapp"
+                    type="button"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Copiar lista para WhatsApp
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer discreto -->
+        <footer class="text-center text-xs text-slate-500 pt-2">
+            Los datos se guardan automáticamente en tu navegador.
+        </footer>
+    </div>
+
+    <!-- Contenedor de Toast (Notificaciones sutiles) -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-xs px-4"></div>
+
+    <script>
+        /**
+         * =====================================================================
+         * CALCULADORA DE PRECIOS DE VAPES — LÓGICA PRINCIPAL
+         * =====================================================================
+         */
+
+        // Claves de localStorage
+        const STORAGE_KEYS = {
+            DOLAR: 'vapeCalc_dolarCripto',
+            MARGIN: 'vapeCalc_margin',
+            ROUNDING: 'vapeCalc_rounding',
+            PRODUCTS: 'vapeCalc_products'
+        };
+
+        // Estado global de la aplicación
+        const state = {
+            dolarRate: 0,
+            dolarMode: 'loading', // 'live' | 'manual' | 'loading' | 'error'
+            apiData: null,
+            usdPrice: 0,
+            marginPercent: 30,
+            rounding: 'none', // 'none' | '500' | '1000'
+            products: [],
+            confirmClearPending: false
+        };
+
+        // Referencias al DOM
+        const dom = {
+            dolarInput: document.getElementById('dolarInput'),
+            dolarStatusBadge: document.getElementById('dolarStatusBadge'),
+            dolarStatusDot: document.getElementById('dolarStatusDot'),
+            dolarStatusText: document.getElementById('dolarStatusText'),
+            btnRefreshDolar: document.getElementById('btnRefreshDolar'),
+            refreshIcon: document.getElementById('refreshIcon'),
+            apiMetaInfo: document.getElementById('apiMetaInfo'),
+
+            usdInput: document.getElementById('usdInput'),
+            btnClearUsd: document.getElementById('btnClearUsd'),
+            marginInput: document.getElementById('marginInput'),
+            marginChips: document.querySelectorAll('.margin-chip'),
+            roundingSelect: document.getElementById('roundingSelect'),
+
+            finalPriceDisplay: document.getElementById('finalPriceDisplay'),
+            exactPriceNote: document.getElementById('exactPriceNote'),
+            exactPriceValue: document.getElementById('exactPriceValue'),
+            costArsDisplay: document.getElementById('costArsDisplay'),
+            profitArsDisplay: document.getElementById('profitArsDisplay'),
+            realMarginBadge: document.getElementById('realMarginBadge'),
+            btnCopyPrice: document.getElementById('btnCopyPrice'),
+            copyPriceText: document.getElementById('copyPriceText'),
+
+            addProductForm: document.getElementById('addProductForm'),
+            productNameInput: document.getElementById('productNameInput'),
+            productUsdInput: document.getElementById('productUsdInput'),
+            productListContainer: document.getElementById('productListContainer'),
+            listCountBadge: document.getElementById('listCountBadge'),
+            listActionsBar: document.getElementById('listActionsBar'),
+            btnClearList: document.getElementById('btnClearList'),
+            btnCopyWhatsapp: document.getElementById('btnCopyWhatsapp'),
+
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        /**
+         * Parsea un string numérico aceptando tanto coma como punto decimal.
+         * @param {string} val
+         * @returns {number}
+         */
+        function parseDecimal(val) {
+            if (!val) return 0;
+            // Reemplaza comas por puntos y limpia caracteres inválidos
+            const cleaned = String(val).replace(',', '.').replace(/[^0-9.]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        /**
+         * Formatea un número como moneda argentina (ej: $35.000).
+         * @param {number} amount
+         * @returns {string}
+         */
+        function formatARS(amount) {
+            const rounded = Math.round(amount);
+            return '$' + rounded.toLocaleString('es-AR');
+        }
+
+        /**
+         * Formatea USD limpiamente (ej: 12.5 o 15).
+         * @param {number} amount
+         * @returns {string}
+         */
+        function formatUSD(amount) {
+            return Number.isInteger(amount) ? amount.toString() : amount.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        /**
+         * Calcula costo, precio exacto, precio final redondeado, ganancia y % real.
+         * @param {number} usd
+         * @param {number} rate
+         * @param {number} marginPct
+         * @param {string} roundingMode
+         */
+        function calculatePricing(usd, rate, marginPct, roundingMode) {
+            if (usd <= 0 || rate <= 0) {
+                return { costArs: 0, exactFinal: 0, finalPrice: 0, profitArs: 0, realMarginPct: 0 };
+            }
+            const costArs = usd * rate;
+            const exactFinal = costArs * (1 + marginPct / 100);
+            let finalPrice = exactFinal;
+
+            if (roundingMode === '500') {
+                finalPrice = Math.ceil(exactFinal / 500) * 500;
+            } else if (roundingMode === '1000') {
+                finalPrice = Math.ceil(exactFinal / 1000) * 1000;
+            }
+
+            const profitArs = finalPrice - costArs;
+            const realMarginPct = costArs > 0 ? (profitArs / costArs) * 100 : 0;
+
+            return { costArs, exactFinal, finalPrice, profitArs, realMarginPct };
+        }
+
+        /**
+         * Muestra una notificación tipo Toast sutil en la parte inferior.
+         * @param {string} message
+         * @param {'success'|'info'|'error'} type
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-500 text-slate-950',
+                info: 'bg-slate-800 text-slate-100 border border-slate-700',
+                error: 'bg-rose-500 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 opacity-0 translate-y-2`;
+            toast.textContent = message;
+
+            dom.toastContainer.appendChild(toast);
+
+            // Animación de entrada
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            // Desaparecer después de 2.4 segundos
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        /**
+         * Copia texto al portapapeles de forma segura (compatible con iframes).
+         * @param {string} text
+         * @returns {boolean}
+         */
+        function copyToClipboard(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                return ok;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        /**
+         * Actualiza el badge visual de estado del Dólar Cripto.
+         */
+        function updateDolarBadge() {
+            const { dolarMode } = state;
+            if (dolarMode === 'live') {
+                dom.dolarStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                dom.dolarStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                dom.dolarStatusText.textContent = 'En vivo';
+            } else if (dolarMode === 'manual') {
+                dom.dolarStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                dom.dolarStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                dom.dolarStatusText.textContent = 'Manual';
+            } else if (dolarMode === 'error') {
+                dom.dolarStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                dom.dolarStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                dom.dolarStatusText.textContent = 'Sin conexión (Manual)';
+            } else {
+                dom.dolarStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700';
+                dom.dolarStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse';
+                dom.dolarStatusText.textContent = 'Cargando...';
+            }
+        }
+
+        /**
+         * Consulta la API pública de DolarApi para el Dólar Cripto.
+         * @param {boolean} isManualRefresh
+         */
+        async function fetchDolarCripto(isManualRefresh = false) {
+            state.dolarMode = 'loading';
+            updateDolarBadge();
+            dom.refreshIcon.classList.add('animate-spin');
+
+            try {
+                const response = await fetch('https://dolarapi.com/v1/dolares/cripto');
+                if (!response.ok) throw new Error('Error en la respuesta de la API');
+                const data = await response.json();
+
+                state.apiData = data;
+                const venta = parseFloat(data.venta);
+                const compra = parseFloat(data.compra);
+
+                if (!isNaN(venta) && venta > 0) {
+                    state.dolarRate = venta;
+                    state.dolarMode = 'live';
+                    dom.dolarInput.value = venta;
+                    localStorage.setItem(STORAGE_KEYS.DOLAR, String(venta));
+
+                    // Formatear fecha de actualización
+                    let fechaStr = '';
+                    if (data.fechaActualizacion) {
+                        const dateObj = new Date(data.fechaActualizacion);
+                        if (!isNaN(dateObj.getTime())) {
+                            fechaStr = dateObj.toLocaleString('es-AR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                        }
+                    }
+
+                    dom.apiMetaInfo.innerHTML = `
+                        <span>Compra: <strong class="text-slate-200">${formatARS(compra)}</strong></span>
+                        <span class="text-slate-600">•</span>
+                        <span>Venta: <strong class="text-slate-200">${formatARS(venta)}</strong></span>
+                        ${fechaStr ? `<span class="text-slate-600">•</span><span>Act: ${fechaStr}</span>` : ''}
+                    `;
+
+                    if (isManualRefresh) {
+                        showToast('Cotización actualizada', 'success');
+                    }
+                } else {
+                    throw new Error('Valor de venta inválido');
+                }
+            } catch (error) {
+                // Fallback al último valor guardado en localStorage
+                const savedDolar = parseDecimal(localStorage.getItem(STORAGE_KEYS.DOLAR));
+                if (savedDolar > 0) {
+                    state.dolarRate = savedDolar;
+                    dom.dolarInput.value = savedDolar;
+                }
+                state.dolarMode = 'error';
+                dom.apiMetaInfo.innerHTML = `<span class="text-amber-400/90">No se pudo conectar a la API. Podés ingresar el valor a mano.</span>`;
+                if (isManualRefresh) {
+                    showToast('No se pudo actualizar. Usá el modo manual.', 'error');
+                }
+            } finally {
+                dom.refreshIcon.classList.remove('animate-spin');
+                updateDolarBadge();
+                renderAll();
+            }
+        }
+
+        /**
+         * Actualiza el estado visual de los chips de ganancia.
+         */
+        function updateMarginChipsUI() {
+            dom.marginChips.forEach(chip => {
+                const chipVal = parseFloat(chip.dataset.margin);
+                if (chipVal === state.marginPercent) {
+                    chip.className = 'margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition-all cursor-pointer';
+                } else {
+                    chip.className = 'margin-chip px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        /**
+         * Renderiza la tarjeta de resultados de la calculadora rápida.
+         */
+        function renderCalculator() {
+            const { costArs, exactFinal, finalPrice, profitArs, realMarginPct } = calculatePricing(
+                state.usdPrice,
+                state.dolarRate,
+                state.marginPercent,
+                state.rounding
+            );
+
+            dom.finalPriceDisplay.textContent = formatARS(finalPrice);
+            dom.costArsDisplay.textContent = formatARS(costArs);
+            dom.profitArsDisplay.textContent = formatARS(profitArs);
+
+            const formattedPct = realMarginPct > 0
+                ? (Number.isInteger(realMarginPct) ? `${realMarginPct}%` : `${realMarginPct.toFixed(1)}%`)
+                : '0%';
+            dom.realMarginBadge.textContent = formattedPct;
+
+            // Mostrar nota de precio exacto si hay redondeo activo y difiere
+            if (state.rounding !== 'none' && state.usdPrice > 0 && Math.round(exactFinal) !== Math.round(finalPrice)) {
+                dom.exactPriceValue.textContent = formatARS(exactFinal);
+                dom.exactPriceNote.classList.remove('hidden');
+            } else {
+                dom.exactPriceNote.classList.add('hidden');
+            }
+
+            // Actualizar placeholder del input USD de la lista para mayor comodidad
+            if (state.usdPrice > 0) {
+                dom.productUsdInput.placeholder = `${formatUSD(state.usdPrice)}`;
+                dom.btnClearUsd.classList.remove('hidden');
+            } else {
+                dom.productUsdInput.placeholder = 'Precio';
+                dom.btnClearUsd.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Renderiza la lista de productos guardados recalculados en tiempo real.
+         */
+        function renderProductList() {
+            const count = state.products.length;
+            dom.listCountBadge.textContent = count === 1 ? '1 guardado' : `${count} guardados`;
+
+            if (count === 0) {
+                dom.listActionsBar.classList.add('hidden');
+                dom.productListContainer.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-800 text-slate-500 text-sm">
+                        Todavía no guardaste ningún vape.<br>
+                        <span class="text-xs text-slate-600">Agregá tus modelos arriba para tener los precios siempre actualizados.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            dom.listActionsBar.classList.remove('hidden');
+            dom.productListContainer.innerHTML = '';
+
+            state.products.forEach(item => {
+                const calc = calculatePricing(item.usd, state.dolarRate, state.marginPercent, state.rounding);
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950/70 border border-slate-800/90 hover:border-slate-700 rounded-xl p-3.5 flex items-center justify-between gap-3 transition-colors';
+
+                // Escapar texto del nombre por seguridad
+                const safeName = document.createElement('span');
+                safeName.textContent = item.name;
+
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-sm sm:text-base text-slate-100 truncate">${safeName.innerHTML}</span>
+                            <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 border border-slate-700">
+                                U$D ${formatUSD(item.usd)}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400 mt-1">
+                            <span>Costo: <strong class="text-slate-300">${formatARS(calc.costArs)}</strong></span>
+                            <span class="text-slate-700">•</span>
+                            <span>Ganancia: <strong class="text-emerald-400">+${formatARS(calc.profitArs)}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="text-right">
+                            <div class="text-base sm:text-lg font-extrabold text-white">${formatARS(calc.finalPrice)}</div>
+                        </div>
+                        <button
+                            type="button"
+                            data-delete-id="${item.id}"
+                            class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            title="Eliminar producto"
+                        >
+                            <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                dom.productListContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Persiste la lista de productos en localStorage.
+         */
+        function saveProducts() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(state.products));
+            } catch (e) {
+                // Ignorar si storage está lleno o bloqueado
+            }
+        }
+
+        /**
+         * Renderiza calculadora y lista juntas.
+         */
+        function renderAll() {
+            renderCalculator();
+            renderProductList();
+        }
+
+        /**
+         * Carga configuración y productos guardados en localStorage al iniciar.
+         */
+        function loadSavedState() {
+            try {
+                const savedMargin = localStorage.getItem(STORAGE_KEYS.MARGIN);
+                if (savedMargin !== null && !isNaN(parseFloat(savedMargin))) {
+                    state.marginPercent = parseFloat(savedMargin);
+                    dom.marginInput.value = state.marginPercent;
+                }
+
+                const savedRounding = localStorage.getItem(STORAGE_KEYS.ROUNDING);
+                if (savedRounding && ['none', '500', '1000'].includes(savedRounding)) {
+                    state.rounding = savedRounding;
+                    dom.roundingSelect.value = savedRounding;
+                }
+
+                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+                if (savedProducts) {
+                    const parsed = JSON.parse(savedProducts);
+                    if (Array.isArray(parsed)) {
+                        state.products = parsed;
+                    }
+                }
+            } catch (e) {
+                // Continuar con valores por defecto si falla localStorage
+            }
+            updateMarginChipsUI();
+        }
+
+        /**
+         * =====================================================================
+         * EVENT LISTENERS
+         * =====================================================================
+         */
+
+        // Edición manual del Dólar Cripto
+        dom.dolarInput.addEventListener('input', (e) => {
+            const val = parseDecimal(e.target.value);
+            state.dolarRate = val;
+            state.dolarMode = 'manual';
+            if (val > 0) {
+                localStorage.setItem(STORAGE_KEYS.DOLAR, String(val));
+            }
+            updateDolarBadge();
+            renderAll();
+        });
+
+        // Botón Actualizar Dólar
+        dom.btnRefreshDolar.addEventListener('click', () => {
+            fetchDolarCripto(true);
+        });
+
+        // Input Precio en USD
+        dom.usdInput.addEventListener('input', (e) => {
+            state.usdPrice = parseDecimal(e.target.value);
+            renderCalculator();
+        });
+
+        // Botón limpiar USD
+        dom.btnClearUsd.addEventListener('click', () => {
+            dom.usdInput.value = '';
+            state.usdPrice = 0;
+            renderCalculator();
+            dom.usdInput.focus();
+        });
+
+        // Input Ganancia (%)
+        dom.marginInput.addEventListener('input', (e) => {
+            state.marginPercent = parseDecimal(e.target.value);
+            localStorage.setItem(STORAGE_KEYS.MARGIN, String(state.marginPercent));
+            updateMarginChipsUI();
+            renderAll();
+        });
+
+        // Chips de Ganancia rápida
+        dom.marginChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const val = parseFloat(chip.dataset.margin);
+                state.marginPercent = val;
+                dom.marginInput.value = val;
+                localStorage.setItem(STORAGE_KEYS.MARGIN, String(val));
+                updateMarginChipsUI();
+                renderAll();
+            });
+        });
+
+        // Selector de Redondeo
+        dom.roundingSelect.addEventListener('change', (e) => {
+            state.rounding = e.target.value;
+            localStorage.setItem(STORAGE_KEYS.ROUNDING, state.rounding);
+            renderAll();
+        });
+
+        // Copiar Precio al Público
+        dom.btnCopyPrice.addEventListener('click', () => {
+            const priceText = dom.finalPriceDisplay.textContent;
+            if (state.usdPrice <= 0 || state.dolarRate <= 0) {
+                showToast('Ingresá un precio en USD primero', 'info');
+                return;
+            }
+            if (copyToClipboard(priceText)) {
+                dom.copyPriceText.textContent = '¡Copiado!';
+                showToast(`Precio copiado: ${priceText}`, 'success');
+                setTimeout(() => {
+                    dom.copyPriceText.textContent = 'Copiar';
+                }, 1800);
+            }
+        });
+
+        // Agregar producto a la lista
+        dom.addProductForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawUsd = dom.productUsdInput.value.trim();
+            // Si no escribe USD en la lista, toma el de la calculadora rápida
+            const usdVal = rawUsd ? parseDecimal(rawUsd) : state.usdPrice;
+
+            if (usdVal <= 0) {
+                showToast('Ingresá un precio en USD para guardar', 'error');
+                dom.productUsdInput.focus();
+                return;
+            }
+
+            const nameVal = dom.productNameInput.value.trim() || `Vape U$D ${formatUSD(usdVal)}`;
+
+            state.products.unshift({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: nameVal,
+                usd: usdVal
+            });
+
+            saveProducts();
+            dom.productNameInput.value = '';
+            dom.productUsdInput.value = '';
+            renderProductList();
+            showToast('Producto guardado en la lista', 'success');
+        });
+
+        // Eliminar un producto individual (delegación de eventos)
+        dom.productListContainer.addEventListener('click', (e) => {
+            const deleteBtn = e.target.closest('[data-delete-id]');
+            if (!deleteBtn) return;
+
+            const idToDelete = deleteBtn.dataset.deleteId;
+            state.products = state.products.filter(p => p.id !== idToDelete);
+            saveProducts();
+            renderProductList();
+            showToast('Producto eliminado', 'info');
+        });
+
+        // Limpiar lista (doble toque sin confirm() nativo)
+        dom.btnClearList.addEventListener('click', () => {
+            if (!state.confirmClearPending) {
+                state.confirmClearPending = true;
+                dom.btnClearList.textContent = '¿Seguro? Tocá de nuevo';
+                setTimeout(() => {
+                    state.confirmClearPending = false;
+                    dom.btnClearList.textContent = 'Limpiar lista';
+                }, 3000);
+                return;
+            }
+
+            state.products = [];
+            state.confirmClearPending = false;
+            dom.btnClearList.textContent = 'Limpiar lista';
+            saveProducts();
+            renderProductList();
+            showToast('Lista vaciada', 'info');
+        });
+
+        // Copiar lista formateada para WhatsApp
+        dom.btnCopyWhatsapp.addEventListener('click', () => {
+            if (state.products.length === 0) return;
+
+            const lines = state.products.map(item => {
+                const calc = calculatePricing(item.usd, state.dolarRate, state.marginPercent, state.rounding);
+                return `• ${item.name} — ${formatARS(calc.finalPrice)}`;
+            });
+
+            const textToCopy = lines.join('\n');
+            if (copyToClipboard(textToCopy)) {
+                showToast('¡Lista copiada para WhatsApp!', 'success');
+            }
+        });
+
+        /**
+         * Inicialización de la app
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            renderAll();
+            fetchDolarCripto(false);
+        });
+    </script>
+</body>
+</html>
